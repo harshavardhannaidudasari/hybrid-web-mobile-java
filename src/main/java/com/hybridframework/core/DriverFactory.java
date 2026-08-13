@@ -13,6 +13,7 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.time.Duration;
+import java.util.Map;
 
 /**
  * Single entry point for both web and mobile drivers. Because AppiumDriver
@@ -65,7 +66,14 @@ public final class DriverFactory {
                 .setNoReset(true)
                 .setNewCommandTimeout(Duration.ofSeconds(
                         Long.parseLong(ConfigManager.get("mobile.newCommandTimeout", "120"))));
-        return new AndroidDriver(appiumUrl(), options);
+        AndroidDriver driver = new AndroidDriver(appiumUrl(), options);
+        // appium:appPackage/appActivity alone don't reliably foreground a
+        // pre-installed system app like Settings on every UiAutomator2
+        // version - activate it explicitly so tests don't start on the
+        // home screen.
+        driver.executeScript("mobile: startActivity", Map.of(
+                "intent", ConfigManager.get("android.appPackage") + "/" + ConfigManager.get("android.appActivity")));
+        return driver;
     }
 
     private static WebDriver createIosDriver() {
