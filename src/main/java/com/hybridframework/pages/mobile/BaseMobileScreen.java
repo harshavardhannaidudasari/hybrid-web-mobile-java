@@ -17,15 +17,27 @@ public abstract class BaseMobileScreen {
     }
 
     protected WebElement find(By locator) {
-        return Waits.visible(driver, locator, DEFAULT_TIMEOUT);
+        return find(locator, DEFAULT_TIMEOUT);
+    }
+
+    protected WebElement find(By locator, Duration timeout) {
+        return Waits.visible(driver, locator, timeout);
     }
 
     protected void click(By locator) {
-        Waits.clickable(driver, locator, DEFAULT_TIMEOUT).click();
+        click(locator, DEFAULT_TIMEOUT);
+    }
+
+    protected void click(By locator, Duration timeout) {
+        Waits.clickable(driver, locator, timeout).click();
     }
 
     protected void type(By locator, String text) {
-        WebElement el = find(locator);
+        type(locator, text, DEFAULT_TIMEOUT);
+    }
+
+    protected void type(By locator, String text, Duration timeout) {
+        WebElement el = find(locator, timeout);
         el.clear();
         el.sendKeys(text);
     }

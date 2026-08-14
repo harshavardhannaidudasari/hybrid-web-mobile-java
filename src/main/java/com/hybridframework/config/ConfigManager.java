@@ -41,4 +41,20 @@ public final class ConfigManager {
         String value = get(key);
         return value != null ? Boolean.parseBoolean(value) : fallback;
     }
+
+    /**
+     * Resolves a value that BrowserStack's own docs/samples expect as a plain
+     * environment variable (e.g. BROWSERSTACK_USERNAME), falling back to this
+     * project's usual config.properties / -D override chain ({@link #get})
+     * when the environment variable isn't set. The env var always wins so
+     * CI/BrowserStack setups that only export env vars work with no file
+     * changes.
+     */
+    public static String getEnvOrConfig(String envVar, String configKey, String fallback) {
+        String fromEnv = System.getenv(envVar);
+        if (fromEnv != null && !fromEnv.isBlank()) {
+            return fromEnv;
+        }
+        return get(configKey, fallback);
+    }
 }

@@ -14,6 +14,11 @@
         </packages>
     </test>
 
+    <!-- Android and iOS are listed as separate <classes> (not <packages>)
+         even though both live under com.hybridframework.mobile: a package
+         filter would pull SettingsSearchTest into the iOS/BrowserStack run
+         (and TextInputEchoTest into the local Android run), which targets
+         the wrong app on each platform. -->
     <test name="Mobile-Android">
         <parameter name="platform" value="ANDROID"/>
         <groups>
@@ -21,9 +26,24 @@
                 <include name="mobile"/>
             </run>
         </groups>
-        <packages>
-            <package name="com.hybridframework.mobile"/>
-        </packages>
+        <classes>
+            <class name="com.hybridframework.mobile.SettingsSearchTest"/>
+        </classes>
+    </test>
+
+    <!-- Runs against BrowserStack App Automate, not a local Appium server -
+         see README "iOS (BrowserStack App Automate)" section for required
+         env vars (BROWSERSTACK_USERNAME / BROWSERSTACK_ACCESS_KEY / BROWSERSTACK_APP_ID). -->
+    <test name="Mobile-iOS">
+        <parameter name="platform" value="IOS"/>
+        <groups>
+            <run>
+                <include name="mobile"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.hybridframework.mobile.TextInputEchoTest"/>
+        </classes>
     </test>
 
 </suite>

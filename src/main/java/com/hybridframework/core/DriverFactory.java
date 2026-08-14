@@ -13,6 +13,7 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -76,15 +77,42 @@ public final class DriverFactory {
         return driver;
     }
 
+    /**
+     * iOS runs on BrowserStack App Automate (a cloud real-device farm)
+     * instead of a local Appium server, since there is no Mac/simulator on
+     * this machine. Credentials/app id are never hardcoded - they're read
+     * from the plain BROWSERSTACK_* env vars BrowserStack's own docs use,
+     * falling back to config.properties / -D overrides. See README for the
+     * one-time app upload step that produces BROWSERSTACK_APP_ID.
+     */
     private static WebDriver createIosDriver() {
+        String hubUrl = ConfigManager.getEnvOrConfig(
+                "BROWSERSTACK_HUB_URL", "browserstack.hubUrl", "https://hub-cloud.browserstack.com/wd/hub");
+        String username = ConfigManager.getEnvOrConfig("BROWSERSTACK_USERNAME", "browserstack.username", null);
+        String accessKey = ConfigManager.getEnvOrConfig("BROWSERSTACK_ACCESS_KEY", "browserstack.accessKey", null);
+        String appId = ConfigManager.getEnvOrConfig("BROWSERSTACK_APP_ID", "browserstack.appId", null);
+
+        Map<String, Object> bstackOptions = new HashMap<>();
+        bstackOptions.put("userName", username);
+        bstackOptions.put("accessKey", accessKey);
+        bstackOptions.put("projectName", "Hybrid Web+Mobile Java");
+        bstackOptions.put("buildName", "iOS BrowserStack");
+        bstackOptions.put("sessionName", "iOS Text Input Smoke Test");
+        bstackOptions.put("debug", true);
+
         XCUITestOptions options = new XCUITestOptions()
-                .setDeviceName(ConfigManager.get("ios.deviceName"))
-                .setPlatformVersion(ConfigManager.get("ios.platformVersion"))
-                .setBundleId(ConfigManager.get("ios.bundleId"))
-                .setNoReset(true)
+                .setDeviceName(ConfigManager.get("ios.deviceName", "iPhone 14"))
+                .setPlatformVersion(ConfigManager.get("ios.platformVersion", "16"))
+                .setApp(appId)
                 .setNewCommandTimeout(Duration.ofSeconds(
-                        Long.parseLong(ConfigManager.get("mobile.newCommandTimeout", "120"))));
-        return new IOSDriver(appiumUrl(), options);
+                        Long.parseLong(ConfigManager.get("mobile.newCommandTimeout", "120"))))
+                .amend("bstack:options", bstackOptions);
+
+        try {
+            return new IOSDriver(new URL(hubUrl), options);
+        } catch (MalformedURLException e) {
+            throw new IllegalStateException("Invalid BrowserStack hub URL: " + hubUrl, e);
+        }
     }
 
     private static URL appiumUrl() {
