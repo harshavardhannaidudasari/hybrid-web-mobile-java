@@ -1,5 +1,7 @@
 # Hybrid Web + Mobile Automation Framework (Java)
 
+[![CI](https://github.com/harshavardhannaidudasari/hybrid-web-mobile-java/actions/workflows/ci.yml/badge.svg)](https://github.com/harshavardhannaidudasari/hybrid-web-mobile-java/actions/workflows/ci.yml)
+
 A single Java/Maven/TestNG framework that drives **both** browser (Selenium)
 and native mobile (Appium) tests through one `WebDriver`-typed abstraction.
 `AppiumDriver` (Android/iOS) implements Selenium's `WebDriver` interface, so
